@@ -127,10 +127,40 @@ async function manageCategories() {
   await m.closed;
 }
 
+async function manageRacks() {
+  const render = () => {
+    const products = Catalog.allProducts().filter(p => p.rack);
+    const racks = [...new Set(products.map(p => p.rack))].sort();
+    if (!racks.length) return UI.emptyState('No racks assigned yet', 'diagram-2');
+    return racks.map((rack) => {
+      const items = products.filter(p => p.rack === rack);
+      return `<div class="list-row"><div class="main">
+        <div class="title"><i class="bi bi-geo-alt me-2"></i>${esc(rack)}</div>
+        <div class="sub">${items.length} product(s): ${items.map(p => esc(p.name)).join(', ')}</div>
+      </div>
+      <button class="btn btn-sm btn-light btn-rack-edit" data-rack="${esc(rack)}" aria-label="Edit"><i class="bi bi-pencil"></i></button></div>`;
+    }).join('');
+  };
+  const m = UI.modal({ title: 'Shelves & Racks', body: `<div class="list-card rack-list">${render()}</div>
+    <div class="mt-3 small text-body-secondary">Assign rack locations (e.g., A1, B2, Fridge-1) in the product form to organize your pharmacy shelves.</div>` });
+  m.$el.find('.btn-rack-edit').on('click', async function () {
+    const rack = this.dataset.rack;
+    const products = Catalog.allProducts().filter(p => p.rack === rack);
+    UI.modal({ title: `Rack ${esc(rack)}`, body: `<div class="list-card">${products.map(p => `
+      <div class="list-row"><div class="main">
+        <div class="title">${esc(p.name)}</div>
+        <div class="sub">${esc([p.company, p.strength].filter(Boolean).join(' · ') || '—')}</div>
+      </div>
+      <div class="end fw-semibold">${stockText(p)}</div></div>
+    `).join('')}</div>` }).close();
+  });
+  await m.closed;
+}
+
 async function renderList(el) {
   const $el = $(el).off();
   const canEdit = Auth.can('product.edit');
-  $el.html(UI.pageHeader('Products', canEdit ? `<button class="btn btn-light btn-sm btn-cats"><i class="bi bi-tags"></i><span class="d-none d-sm-inline"> Categories</span></button><button class="btn btn-primary btn-sm btn-add"><i class="bi bi-plus-lg"></i> Add</button>` : '') + `
+  $el.html(UI.pageHeader('Products', canEdit ? `<button class="btn btn-light btn-sm btn-racks"><i class="bi bi-geo-alt"></i><span class="d-none d-sm-inline"> Shelves</span></button><button class="btn btn-light btn-sm btn-cats"><i class="bi bi-tags"></i><span class="d-none d-sm-inline"> Categories</span></button><button class="btn btn-primary btn-sm btn-add"><i class="bi bi-plus-lg"></i> Add</button>` : '') + `
     <div class="filters">
       <div class="input-group flex-grow-2"><input type="search" class="form-control q" placeholder="Search name, generic, company, barcode…"><button class="btn btn-outline-secondary btn-scan" aria-label="Scan"><i class="bi bi-upc-scan"></i></button></div>
       <select class="form-select f-cat"><option value="">All categories</option>${UI.options(Catalog.allCategories(), '')}</select>
@@ -167,6 +197,7 @@ async function renderList(el) {
   $el.on('input', '.q', debounce(draw, 150));
   $el.on('change', '.f-cat, .f-status', draw);
   $el.on('click', '.btn-add', async () => { if (await editProduct()) draw(); });
+  $el.on('click', '.btn-racks', async () => { await manageRacks(); renderList(el); });
   $el.on('click', '.btn-cats', async () => { await manageCategories(); renderList(el); });
   $el.on('click', '.btn-scan', async () => {
     const code = await Scanner.scan(); if (!code) return;

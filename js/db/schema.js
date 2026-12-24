@@ -2,7 +2,7 @@
 import { normalizeBatches } from './batches.js';
 
 export const DB_NAME = 'saleapp_pos';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 // Stores that make up the business data (included in backups).
 export const DATA_STORES = [
@@ -39,6 +39,46 @@ const STORES_V2 = {
 };
 
 export const DEFAULT_CATEGORIES = ['Tablet', 'Capsule', 'Syrup / Suspension', 'Injection', 'Drops (eye / ear / nasal)', 'Cream / Ointment / Gel', 'Inhaler', 'Sachet / Powder', 'Infusion / Drip', 'Surgical / Disposable', 'Medical device', 'Baby care & milk', 'Cosmetics / General'];
+
+// Essential medicines every pharmacy should stock
+export const DEFAULT_MEDICINES = [
+  // Pain & Fever
+  { name: 'Paracetamol 500mg', activeIngredient: 'Paracetamol', strength: '500 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 10, purchasePrice: 5, packUnit: 'strip', packQty: 10, packPrice: 100, minStock: 50, rack: 'A1' },
+  { name: 'Ibuprofen 400mg', activeIngredient: 'Ibuprofen', strength: '400 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 15, purchasePrice: 8, packUnit: 'strip', packQty: 10, packPrice: 150, minStock: 50, rack: 'A1' },
+  { name: 'Aspirin 325mg', activeIngredient: 'Acetylsalicylic Acid', strength: '325 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 8, purchasePrice: 4, packUnit: 'strip', packQty: 10, packPrice: 80, minStock: 40, rack: 'A1' },
+
+  // Antibiotics
+  { name: 'Amoxicillin 250mg', activeIngredient: 'Amoxicillin', strength: '250 mg', unit: 'capsule', category: 'Capsule', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 25, purchasePrice: 12, packUnit: 'strip', packQty: 10, packPrice: 250, minStock: 30, rack: 'B1' },
+  { name: 'Augmentin 625mg (Amoxicillin + Clavulanic Acid)', activeIngredient: 'Amoxicillin + Clavulanic Acid', strength: '625 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 45, purchasePrice: 22, packUnit: 'strip', packQty: 6, packPrice: 270, minStock: 20, rack: 'B1' },
+  { name: 'Ciprofloxacin 500mg', activeIngredient: 'Ciprofloxacin', strength: '500 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 35, purchasePrice: 18, packUnit: 'strip', packQty: 10, packPrice: 350, minStock: 25, rack: 'B1' },
+
+  // Cough & Cold
+  { name: 'Cough Syrup', activeIngredient: 'Dextromethorphan + Phenylephrine', strength: 'Standard', unit: 'bottle', category: 'Syrup / Suspension', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 80, purchasePrice: 40, minStock: 20, rack: 'C1' },
+  { name: 'Cetrizine 10mg', activeIngredient: 'Cetirizine', strength: '10 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 12, purchasePrice: 6, packUnit: 'strip', packQty: 10, packPrice: 120, minStock: 40, rack: 'C2' },
+
+  // Gastro & Digestion
+  { name: 'Omeprazole 20mg', activeIngredient: 'Omeprazole', strength: '20 mg', unit: 'capsule', category: 'Capsule', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 20, purchasePrice: 10, packUnit: 'strip', packQty: 10, packPrice: 200, minStock: 30, rack: 'D1' },
+  { name: 'Metoclopramide 10mg', activeIngredient: 'Metoclopramide', strength: '10 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 8, purchasePrice: 4, packUnit: 'strip', packQty: 10, packPrice: 80, minStock: 40, rack: 'D1' },
+
+  // Anti-Diarrheal
+  { name: 'Loperamide 2mg', activeIngredient: 'Loperamide', strength: '2 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 10, purchasePrice: 5, packUnit: 'strip', packQty: 10, packPrice: 100, minStock: 30, rack: 'D2' },
+
+  // Blood Pressure
+  { name: 'Amlodipine 5mg', activeIngredient: 'Amlodipine', strength: '5 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 18, purchasePrice: 9, packUnit: 'strip', packQty: 10, packPrice: 180, minStock: 25, rack: 'E1' },
+
+  // Diabetes
+  { name: 'Metformin 500mg', activeIngredient: 'Metformin', strength: '500 mg', unit: 'tablet', category: 'Tablet', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 12, purchasePrice: 6, packUnit: 'strip', packQty: 10, packPrice: 120, minStock: 40, rack: 'E2' },
+
+  // Topical
+  { name: 'Betadine Cream', activeIngredient: 'Povidone-Iodine', strength: 'Standard', unit: 'tube', category: 'Cream / Ointment / Gel', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 60, purchasePrice: 30, minStock: 15, rack: 'F1' },
+  { name: 'Zinc Oxide Ointment', activeIngredient: 'Zinc Oxide', strength: 'Standard', unit: 'tube', category: 'Cream / Ointment / Gel', company: 'Various', schedule: 'otc', trackStock: true, hasExpiry: true, salePrice: 40, purchasePrice: 20, minStock: 20, rack: 'F1' },
+
+  // Injections
+  { name: 'Dextrose Injection 5%', activeIngredient: 'Glucose', strength: '5%', unit: 'drip', category: 'Infusion / Drip', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 150, purchasePrice: 75, minStock: 10, rack: 'G1' },
+
+  // Respiratory
+  { name: 'Salbutamol Inhaler', activeIngredient: 'Salbutamol (Albuterol)', strength: 'Standard', unit: 'inhaler', category: 'Inhaler', company: 'Various', schedule: 'rx', trackStock: true, hasExpiry: true, salePrice: 200, purchasePrice: 100, minStock: 10, rack: 'H1' },
+];
 
 export const SYSTEM_ACCOUNTS = [
   { id: 'cash', name: 'Cash in Hand', type: 'cash' },
@@ -87,5 +127,53 @@ export function upgrade(db, oldVersion, t, wt) {
       }
     })().catch((e) => { console.error('Migration to v2 failed', e); t.abort(); });
   }
-  // Future migrations: if (oldVersion < 3) { ... }
+  if (oldVersion < 3) {
+    t.objectStore('meta').put({ key: 'schemaVersion', value: 3 });
+    // Seed essential medicines on new databases
+    (async () => {
+      const now = new Date().toISOString();
+      const existing = await wt.getAll('products');
+      if (existing.length === 0) {
+        // Get categories to map by name
+        const cats = await wt.getAll('categories');
+        const catMap = {};
+        for (const c of cats) catMap[c.name] = c.id;
+
+        // Seed default medicines
+        for (const med of DEFAULT_MEDICINES) {
+          const categoryId = catMap[med.category] || '';
+          const p = {
+            id: crypto.randomUUID ? crypto.randomUUID() : `med-${med.name}`,
+            name: med.name,
+            nameLc: med.name.toLowerCase(),
+            activeIngredient: med.activeIngredient,
+            strength: med.strength,
+            company: med.company,
+            schedule: med.schedule,
+            unit: med.unit,
+            trackStock: med.trackStock,
+            hasExpiry: med.hasExpiry,
+            salePrice: med.salePrice,
+            purchasePrice: med.purchasePrice,
+            wholesalePrice: med.salePrice * 0.85,
+            packUnit: med.packUnit || '',
+            packQty: med.packQty || 1,
+            packPrice: med.packPrice || (med.salePrice * (med.packQty || 1)),
+            minStock: med.minStock,
+            stock: 0,
+            categoryId: categoryId,
+            rack: med.rack,
+            sku: '',
+            barcode: '',
+            regNo: '',
+            active: 1,
+            createdAt: now,
+            updatedAt: now,
+          };
+          await wt.put('products', p);
+        }
+      }
+    })().catch((e) => { console.error('Seeding medicines failed', e); });
+  }
+  // Future migrations: if (oldVersion < 4) { ... }
 }
