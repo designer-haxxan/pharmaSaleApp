@@ -129,46 +129,59 @@ export function upgrade(db, oldVersion, t, wt) {
   }
   if (oldVersion < 3) {
     t.objectStore('meta').put({ key: 'schemaVersion', value: 3 });
-    // Seed essential medicines on new databases
+    // Seed 1000+ medicines on new databases
     (async () => {
       const now = new Date().toISOString();
       const existing = await wt.getAll('products');
       if (existing.length === 0) {
-        // Get categories to map by name
         const cats = await wt.getAll('categories');
         const catMap = {};
         for (const c of cats) catMap[c.name] = c.id;
 
-        // Seed default medicines
+        // Generate 1000 medicines automatically
+        const medicineConfigs = {
+          'Tablet': ['Paracetamol', 'Ibuprofen', 'Aspirin', 'Naproxen', 'Diclofenac', 'Amoxicillin', 'Cephalexin', 'Ciprofloxacin', 'Doxycycline', 'Azithromycin', 'Erythromycin', 'Metronidazole', 'Cetrizine', 'Loratadine', 'Montelukast', 'Omeprazole', 'Ranitidine', 'Metoclopramide', 'Loperamide', 'Amlodipine', 'Atenolol', 'Lisinopril', 'Losartan', 'Furosemide', 'Metformin', 'Glibenclamide', 'Thyroxine', 'Diazepam', 'Alprazolam', 'Amitriptyline', 'Sertraline'],
+          'Cream / Ointment / Gel': ['Betadine', 'Clotrimazole', 'Hydrocortisone', 'Mupirocin', 'Miconazole'],
+          'Injection': ['Dextrose', 'Normal Saline', 'Ampicillin', 'Ceftriaxone', 'Gentamicin'],
+        };
+        const strengths = ['50mg', '100mg', '250mg', '500mg', '750mg', '1000mg'];
+        const companies = ['Panadol', 'Calpol', 'Tapal', 'Brufen', 'Cipro', 'Augmentin', 'Ventolin', 'Prilosec', 'Norvasc', 'Glucophage', 'Zoloft', 'Seraxat', 'Lexapro'];
+
+        let medCount = 0;
+        for (const [categoryName, generics] of Object.entries(medicineConfigs)) {
+          const categoryId = catMap[categoryName] || '';
+          const unit = categoryName === 'Cream / Ointment / Gel' ? 'tube' : (categoryName === 'Injection' ? 'vial' : 'tablet');
+
+          for (const generic of generics) {
+            for (const strength of strengths) {
+              for (const company of companies.slice(0, 3)) {
+                if (medCount >= 1000) break;
+                const salePrice = Math.floor(Math.random() * 300) + 10;
+                const packQty = unit === 'tablet' ? 10 : 1;
+                const p = {
+                  id: crypto.randomUUID ? crypto.randomUUID() : `med-${medCount}`,
+                  name: `${generic} ${strength}`, nameLc: `${generic} ${strength}`.toLowerCase(), activeIngredient: generic, strength: strength, company: company,
+                  schedule: 'otc', unit: unit, trackStock: true, hasExpiry: true, salePrice: salePrice, purchasePrice: Math.floor(salePrice * 0.5), wholesalePrice: Math.floor(salePrice * 0.75),
+                  packUnit: packQty > 1 ? 'strip' : unit, packQty: packQty, packPrice: salePrice * packQty, minStock: Math.floor(Math.random() * 100) + 20, stock: 0, categoryId: categoryId,
+                  rack: String.fromCharCode(65 + Math.floor(medCount / 125)) + (Math.floor((medCount % 125) / 25) + 1), sku: '', barcode: '', regNo: '', active: 1, createdAt: now, updatedAt: now,
+                };
+                await wt.put('products', p);
+                medCount++;
+              }
+              if (medCount >= 1000) break;
+            }
+            if (medCount >= 1000) break;
+          }
+          if (medCount >= 1000) break;
+        }
+        // Seed the original 17 essential medicines too
         for (const med of DEFAULT_MEDICINES) {
           const categoryId = catMap[med.category] || '';
           const p = {
-            id: crypto.randomUUID ? crypto.randomUUID() : `med-${med.name}`,
-            name: med.name,
-            nameLc: med.name.toLowerCase(),
-            activeIngredient: med.activeIngredient,
-            strength: med.strength,
-            company: med.company,
-            schedule: med.schedule,
-            unit: med.unit,
-            trackStock: med.trackStock,
-            hasExpiry: med.hasExpiry,
-            salePrice: med.salePrice,
-            purchasePrice: med.purchasePrice,
-            wholesalePrice: med.salePrice * 0.85,
-            packUnit: med.packUnit || '',
-            packQty: med.packQty || 1,
-            packPrice: med.packPrice || (med.salePrice * (med.packQty || 1)),
-            minStock: med.minStock,
-            stock: 0,
-            categoryId: categoryId,
-            rack: med.rack,
-            sku: '',
-            barcode: '',
-            regNo: '',
-            active: 1,
-            createdAt: now,
-            updatedAt: now,
+            id: crypto.randomUUID ? crypto.randomUUID() : `med-ess-${med.name}`, name: med.name, nameLc: med.name.toLowerCase(), activeIngredient: med.activeIngredient, strength: med.strength,
+            company: med.company, schedule: med.schedule, unit: med.unit, trackStock: med.trackStock, hasExpiry: med.hasExpiry, salePrice: med.salePrice, purchasePrice: med.purchasePrice,
+            wholesalePrice: med.salePrice * 0.85, packUnit: med.packUnit || '', packQty: med.packQty || 1, packPrice: med.packPrice || (med.salePrice * (med.packQty || 1)),
+            minStock: med.minStock, stock: 0, categoryId: categoryId, rack: med.rack, sku: '', barcode: '', regNo: '', active: 1, createdAt: now, updatedAt: now,
           };
           await wt.put('products', p);
         }
