@@ -138,41 +138,49 @@ export function upgrade(db, oldVersion, t, wt) {
         const catMap = {};
         for (const c of cats) catMap[c.name] = c.id;
 
-        // Generate 1000 medicines automatically
+        // Generate 3000+ medicines automatically
         const medicineConfigs = {
-          'Tablet': ['Paracetamol', 'Ibuprofen', 'Aspirin', 'Naproxen', 'Diclofenac', 'Amoxicillin', 'Cephalexin', 'Ciprofloxacin', 'Doxycycline', 'Azithromycin', 'Erythromycin', 'Metronidazole', 'Cetrizine', 'Loratadine', 'Montelukast', 'Omeprazole', 'Ranitidine', 'Metoclopramide', 'Loperamide', 'Amlodipine', 'Atenolol', 'Lisinopril', 'Losartan', 'Furosemide', 'Metformin', 'Glibenclamide', 'Thyroxine', 'Diazepam', 'Alprazolam', 'Amitriptyline', 'Sertraline'],
-          'Cream / Ointment / Gel': ['Betadine', 'Clotrimazole', 'Hydrocortisone', 'Mupirocin', 'Miconazole'],
-          'Injection': ['Dextrose', 'Normal Saline', 'Ampicillin', 'Ceftriaxone', 'Gentamicin'],
+          'Pain & Fever': ['Paracetamol', 'Ibuprofen', 'Aspirin', 'Naproxen', 'Diclofenac', 'Indomethacin', 'Meloxicam', 'Piroxicam', 'Mefenamic Acid', 'Ketoprofen', 'Aceclofenac', 'Lornoxicam'],
+          'Antibiotics': ['Amoxicillin', 'Ampicillin', 'Cephalexin', 'Cefixime', 'Ceftriaxone', 'Ciprofloxacin', 'Levofloxacin', 'Doxycycline', 'Azithromycin', 'Erythromycin', 'Clarithromycin', 'Metronidazole', 'Trimethoprim', 'Clindamycin', 'Gentamicin'],
+          'Respiratory': ['Salbutamol', 'Ipratropium', 'Beclomethasone', 'Fluticasone', 'Montelukast', 'Theophylline', 'Cetrizine', 'Loratadine', 'Fexofenadine', 'Desloratadine'],
+          'GI & Gastro': ['Omeprazole', 'Pantoprazole', 'Lansoprazole', 'Ranitidine', 'Famotidine', 'Metoclopramide', 'Domperidone', 'Loperamide', 'Ondansetron', 'Sucralfate'],
+          'Cardiovascular': ['Amlodipine', 'Nifedipine', 'Verapamil', 'Diltiazem', 'Metoprolol', 'Atenolol', 'Propranolol', 'Bisoprolol', 'Lisinopril', 'Enalapril', 'Losartan', 'Valsartan', 'Furosemide', 'Spironolactone', 'Simvastatin', 'Atorvastatin'],
+          'Endocrine': ['Metformin', 'Glibenclamide', 'Glipizide', 'Gliclazide', 'Pioglitazone', 'Sitagliptin', 'Thyroxine', 'Levothyroxine', 'Propylthiouracil', 'Acarbose'],
+          'CNS & Neuro': ['Diazepam', 'Alprazolam', 'Lorazepam', 'Clonazepam', 'Oxazepam', 'Amitriptyline', 'Nortriptyline', 'Sertraline', 'Fluoxetine', 'Paroxetine', 'Citalopram', 'Venlafaxine', 'Carbamazepam', 'Phenytoin'],
+          'Topical': ['Betadine', 'Zinc Oxide', 'Clotrimazole', 'Hydrocortisone', 'Mupirocin', 'Miconazole', 'Terbinafine', 'Benzoyl Peroxide', 'Adapalene', 'Tretinoin', 'Salicylic Acid'],
+          'Vitamins': ['Vitamin A', 'Vitamin B1', 'Vitamin B12', 'Vitamin C', 'Vitamin D3', 'Iron', 'Calcium', 'Zinc', 'Folic Acid', 'Magnesium', 'Copper', 'Selenium'],
+          'Injections': ['Dextrose', 'Normal Saline', 'Ampicillin', 'Ceftriaxone', 'Gentamicin', 'Heparin', 'Insulin Glargine', 'Morphine'],
+          'Drops': ['Tropicamide', 'Moxifloxacin', 'Ciprofloxacin', 'Olopatadine', 'Latanoprost'],
         };
-        const strengths = ['50mg', '100mg', '250mg', '500mg', '750mg', '1000mg'];
-        const companies = ['Panadol', 'Calpol', 'Tapal', 'Brufen', 'Cipro', 'Augmentin', 'Ventolin', 'Prilosec', 'Norvasc', 'Glucophage', 'Zoloft', 'Seraxat', 'Lexapro'];
+        const strengths = ['10mg', '25mg', '50mg', '100mg', '250mg', '500mg', '750mg', '1000mg'];
+        const companies = ['Panadol', 'Calpol', 'Tapal', 'Brufen', 'Cipro', 'Augmentin', 'Ventolin', 'Prilosec', 'Norvasc', 'Glucophage', 'Zoloft', 'Lexapro', 'Betadine', 'Lamisil', 'Synthroid'];
 
         let medCount = 0;
         for (const [categoryName, generics] of Object.entries(medicineConfigs)) {
           const categoryId = catMap[categoryName] || '';
-          const unit = categoryName === 'Cream / Ointment / Gel' ? 'tube' : (categoryName === 'Injection' ? 'vial' : 'tablet');
+          const unit = categoryName === 'Topical' ? 'tube' : (categoryName === 'Injections' ? 'vial' : (categoryName === 'Drops' ? 'bottle' : 'tablet'));
 
           for (const generic of generics) {
             for (const strength of strengths) {
-              for (const company of companies.slice(0, 3)) {
-                if (medCount >= 1000) break;
-                const salePrice = Math.floor(Math.random() * 300) + 10;
+              for (const company of companies) {
+                if (medCount >= 3000) break;
+                const salePrice = Math.floor(Math.random() * 500) + 10;
                 const packQty = unit === 'tablet' ? 10 : 1;
                 const p = {
                   id: crypto.randomUUID ? crypto.randomUUID() : `med-${medCount}`,
                   name: `${generic} ${strength}`, nameLc: `${generic} ${strength}`.toLowerCase(), activeIngredient: generic, strength: strength, company: company,
                   schedule: 'otc', unit: unit, trackStock: true, hasExpiry: true, salePrice: salePrice, purchasePrice: Math.floor(salePrice * 0.5), wholesalePrice: Math.floor(salePrice * 0.75),
                   packUnit: packQty > 1 ? 'strip' : unit, packQty: packQty, packPrice: salePrice * packQty, minStock: Math.floor(Math.random() * 100) + 20, stock: 0, categoryId: categoryId,
-                  rack: String.fromCharCode(65 + Math.floor(medCount / 125)) + (Math.floor((medCount % 125) / 25) + 1), sku: '', barcode: '', regNo: '', active: 1, createdAt: now, updatedAt: now,
+                  rack: String.fromCharCode(65 + Math.floor(medCount / 300)) + (Math.floor((medCount % 300) / 50) + 1), sku: '', barcode: '', regNo: '', active: 1, createdAt: now, updatedAt: now,
                 };
                 await wt.put('products', p);
                 medCount++;
               }
-              if (medCount >= 1000) break;
+              if (medCount >= 3000) break;
             }
-            if (medCount >= 1000) break;
+            if (medCount >= 3000) break;
           }
-          if (medCount >= 1000) break;
+          if (medCount >= 3000) break;
         }
         // Seed the original 17 essential medicines too
         for (const med of DEFAULT_MEDICINES) {
